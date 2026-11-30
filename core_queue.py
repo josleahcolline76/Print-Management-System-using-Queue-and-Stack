@@ -29,7 +29,7 @@ def find_job(print_id):
         if job.print_id == print_id:
             return job
 
-#==========End and Cancel Code============
+#==========Edit and Cancel Code============
 def edit_job():
     print_id = input("Enter Print ID to edit: ")
 
