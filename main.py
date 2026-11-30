@@ -1,8 +1,10 @@
 from collections import deque
+import time
+
+MENU_DELAY = 1.5 # pampa dramatic effect lang
 
 
 #  Core Queue
-
 class PrintJob:
     def __init__(self, print_id, owner, name, pages, copies):
         self.print_id = print_id
@@ -185,6 +187,8 @@ def main():
             break
         else:
             print("Invalid choice. Please enter a number from the menu.")
+
+        time.sleep(MENU_DELAY)  
 
 
 if __name__ == "__main__":
