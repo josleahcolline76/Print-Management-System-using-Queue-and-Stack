@@ -81,7 +81,7 @@ def add_job():
 
 def edit_job():
     if not print_queue:
-        print("The queue is empty. Nothing to edit.")
+        print("The queue is empty. Nothing to edit dawg.")
         return
 
     print_id = get_text("Enter Print ID to edit: ")
