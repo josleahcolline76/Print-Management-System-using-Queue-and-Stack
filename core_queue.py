@@ -63,8 +63,6 @@ def cancel_job():
         
 add_job()
 
-find_job(print)
-
 edit_job()
 
 cancel_job()
