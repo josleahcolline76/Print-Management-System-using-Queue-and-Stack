@@ -1,7 +1,7 @@
 from collections import deque
 import time
 
-MENU_DELAY = 1.5 # pampa dramatic effect lang
+MENU_DELAY = 1.5 # pampa dramatic effect
 
 
 #  Core Queue
