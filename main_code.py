@@ -1,10 +1,12 @@
 """
 BluePrint: Print Job Management
 Group 13
-Leader: Miranda
-Front End: De Castro, C
-Back End: San Pedro
-Secretary: Bernardo
+
+Developers
+Integrator and Tester   Leader: Miranda
+Processing and Display  Front End: De Castro, C
+Core Queue              Back End: San Pedro
+Edit and Cancel         Secretary: Bernardo
 
 Status of 10 proposed features
 1. Initialize = done
