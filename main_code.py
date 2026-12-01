@@ -1,8 +1,10 @@
 from collections import deque
+import time
+
+MENU_DELAY = 1.5 # pampa dramatic effect lang
 
 
 #  Core Queue
-
 class PrintJob:
     def __init__(self, print_id, owner, name, pages, copies):
         self.print_id = print_id
@@ -21,7 +23,6 @@ print_history = []      # finished jobs
 
 
 def initialize_system():
-    
     print_queue.clear()
     print_history.clear()
     print("System initialized. The print queue is empty.")
@@ -53,7 +54,7 @@ def get_positive_int(prompt, default=None):
 
 
 def find_job(print_id):
-    print_id = print_id.strip()
+    print_id = print_id.strip().upper()
     for job in print_queue:
         if job.print_id == print_id:
             return job
@@ -61,7 +62,7 @@ def find_job(print_id):
 
 
 def add_job():
-    print_id = get_text("Enter Print ID: ")
+    print_id = get_text("Enter Print ID: ").upper()
 
     if find_job(print_id) is not None:
         print("Print ID already exists! Use a different ID.")
@@ -79,9 +80,10 @@ def add_job():
 
 
 # Edit and Cancel
+
 def edit_job():
     if not print_queue:
-        print("The queue is empty. Nothing to edit.")
+        print("The queue is empty. Nothing to edit dawg.")
         return
 
     print_id = get_text("Enter Print ID to edit: ")
@@ -185,6 +187,8 @@ def main():
             break
         else:
             print("Invalid choice. Please enter a number from the menu.")
+
+        time.sleep(MENU_DELAY)  
 
 
 if __name__ == "__main__":
