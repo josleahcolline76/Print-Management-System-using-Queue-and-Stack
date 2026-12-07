@@ -157,13 +157,13 @@ def display_jobs():
     print("Total jobs:", len(print_queue))
 
 # Count jobs - not done
-def count_queue():                                                      #this count the jobs that got stored
+def count_job():                                                      #this count the jobs that got stored
     print("All jobs count:", len(print_queue))
     for position, job in enumerate(print_queue, start=1):
         print(f"{position}, {job.name}")
 
 # Process next document (dequeue) - not done
-def printed():                                                          # this print all items until nothing is left
+def next_document():                                                          # this print all items until nothing is left
     if not print_queue:
         print("Queue is empty.")
         return
@@ -175,7 +175,7 @@ def printed():                                                          # this p
     print("All successfully printed")
 
 # Peek next document - not done
-def peek_job():
+def peek_next_document():
     if not print_queue:
         print("Queue is empty.")
         return
