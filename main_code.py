@@ -135,40 +135,65 @@ def cancel_job():
     else:
         print("Cancellation aborted.")
         
-# Processing codes
-def count_queue():                                                      #this count the jobs that got stored
-    print("All jobs count:", len(print_queue))
-
-
-def printed():                                                          # this print all items until nothing is left
-    while print_queue:
-        printed_docs = print_queue.popleft()
-        print("Successfully printed", printed_docs.name)
-
-        if print_queue:                                                 #this line is the peek
-            next_job = print_queue[0]
-            print("Next job to be printed is:", next_job.name)
-            print("Jobs remaining", len(print_queue))
-        else:
-            print("No more job in queue")
-    print("All successfully printed")
-
-
-# Display-paki extend nalang this dawg
+# Display pending documents - done basic version
 def display_jobs():
     if not print_queue:
         print("The queue is empty.")
         return
+    
+    line = "-" * 52 
+
+    print(line)
+    print(f"{"NO.":<5}{"ID":<8}{'Name':<15}{'Pages':>7}{'Copies':>8}{'Total':>9}")
+    print(line)
 
     print("\n--- Pending Print Jobs ---")
     for position, job in enumerate(print_queue, start=1):
-        print(f"{position}. {job}")
+        marker = "<-- NEXT" if position == 1 else ""
+        total = job.pages * job.copies
+        print(f"{position:<5}{job.print_id:<8}{job.name:<15}{job.pages:>7}{job.copies:>8}{total:>9}")
         
+    print(line)
+    print("Total jobs:", len(print_queue))
 
-#  Main Menu
+# Count jobs - not done
+def count_queue():                                                      #this count the jobs that got stored
+    print("All jobs count:", len(print_queue))
+    for position, job in enumerate(print_queue, start=1):
+        print(f"{position}, {job.name}")
 
-def not_yet_implemented(feature):
-    print(f"{feature} is not implemented yet.")
+# Process next document (dequeue) - not done
+def printed():                                                          # this print all items until nothing is left
+    if not print_queue:
+        print("Queue is empty.")
+        return
+
+    while print_queue:    
+        printed_docs = print_queue.popleft()
+        print_history.append(printed_docs)
+        print("Successfully printed", printed_docs.name)
+    print("All successfully printed")
+
+# Peek next document - not done
+def peek_job():
+    if not print_queue:
+        print("Queue is empty.")
+        return
+
+    next_job = print_queue[0]
+    print("Next Job to be printed is", next_job.name)
+
+
+# Reprint last document (pop from print_history, then enqueue) - not done
+def history_job():
+    if not print_queue:
+            print("Queue is empty.")
+            return
+    
+    last_document = print_history.pop()
+    print("The last document:", last_document.name)
+    print_history.append(last_document)
+
 
 
 def main():
