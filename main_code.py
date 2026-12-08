@@ -1,7 +1,33 @@
+"""
+BluePrint: Print Job Management
+Group 13
+
+Developers
+Integrator and Tester   Leader: Miranda
+Processing and Display  Front End: De Castro, C
+Core Queue              Back End: San Pedro
+Edit and Cancel         Secretary: Bernardo
+
+Status of 10 proposed features
+1. Initialize = done
+2. Add Print Job (enqueue) = done
+3. Edit Print Job = done
+4. Cancel Print Job (confirmation) = done
+5. Process Next Document (dequeue) = not done (placeholder in menu)
+6. Display Pending Documents = done basic version
+7. Peek = not done (placeholder in menu)
+8. Count Jobs = not done (placeholder in menu)
+9. Reprint Last Document (stack) = not done (no menu option yet)
+10. Input Validation = done
+
+"""
+
+
+
 from collections import deque
 import time
 
-MENU_DELAY = 1.5 # pampa dramatic effect lang
+MENU_DELAY = 1.0 # pampa dramatic effect
 
 
 #  Core Queue
@@ -18,17 +44,18 @@ class PrintJob:
                 f"Document: {self.name} | Pages: {self.pages} | Copies: {self.copies}")
 
 
-print_queue = deque()   # pending jobs 
-print_history = []      # finished jobs 
+print_queue = deque()   # pending jobs (queue, fifo)
+print_history = []      # finished jobs (stack, lifo) - not used yet, needed for feature 9
 
 
+# Initialize - done
 def initialize_system():
     print_queue.clear()
     print_history.clear()
     print("System initialized. The print queue is empty.")
 
 
-#  input helpers (validation)
+#  input helpers (validation) - Input Validation: done
 def get_text(prompt, default=None):
     while True:
         value = input(prompt).strip()
@@ -53,6 +80,7 @@ def get_positive_int(prompt, default=None):
         print("Please enter a whole number greater than 0.")
 
 
+# Search helper used by Add, Edit, and Cancel - done
 def find_job(print_id):
     print_id = print_id.strip().upper()
     for job in print_queue:
@@ -61,6 +89,7 @@ def find_job(print_id):
     return None
 
 
+# Add print job (enqueue) - done
 def add_job():
     print_id = get_text("Enter Print ID: ").upper()
 
@@ -81,9 +110,10 @@ def add_job():
 
 # Edit and Cancel
 
+# Edit print job - done
 def edit_job():
     if not print_queue:
-        print("The queue is empty. Nothing to edit dawg.")
+        print("The queue is empty. Nothing to edit.")
         return
 
     print_id = get_text("Enter Print ID to edit: ")
@@ -110,6 +140,7 @@ def edit_job():
     print("Job updated successfully!")  
 
 
+# Cancel print job (with y/n confirmation) - done
 def cancel_job():
     if not print_queue:
         print("The queue is empty. Nothing to cancel.")
@@ -134,7 +165,8 @@ def cancel_job():
         print("Job cancelled successfully!")
     else:
         print("Cancellation aborted.")
-        
+
+
 # Display pending documents - done basic version
 def display_jobs():
     if not print_queue:
@@ -157,13 +189,13 @@ def display_jobs():
     print("Total jobs:", len(print_queue))
 
 # Count jobs - not done
-def count_job():                                                      #this count the jobs that got stored
+def count_job():
     print("All jobs count:", len(print_queue))
     for position, job in enumerate(print_queue, start=1):
         print(f"{position}, {job.name}")
 
 # Process next document (dequeue) - not done
-def next_document():                                                          # this print all items until nothing is left
+def process_next_job():                                                         
     if not print_queue:
         print("Queue is empty.")
         return
@@ -175,7 +207,7 @@ def next_document():                                                          # 
     print("All successfully printed")
 
 # Peek next document - not done
-def peek_next_document():
+def peek_job():
     if not print_queue:
         print("Queue is empty.")
         return
@@ -194,6 +226,11 @@ def history_job():
     print("The last document:", last_document.name)
     print_history.append(last_document)
 
+#  Main Menu
+
+# Placeholder for the features that are not done yet (Process Next, Peek, Count)
+def not_yet_implemented(feature):
+    print(f"{feature} is not implemented yet.")
 
 
 def main():
@@ -201,13 +238,14 @@ def main():
 
     while True:
         print("\n[BluePrint: Print Job Management System]")
-        print("1. Add Print Job")
-        print("2. Edit Print Job")
-        print("3. Cancel Print Job")
-        print("4. Display Pending Documents")
-        print("5. Process Next Document")   # Front end
-        print("6. Peek Next Document")      # Front end
-        print("7. Count Jobs")              # Front end
+        print("1. Add Print Job")                  # Add print job - done
+        print("2. Edit Print Job")                 # Edit print job - done
+        print("3. Cancel Print Job")               # Cancel print job - done
+        print("4. Display Pending Documents")      # Display pending documents - done basic version
+        print("5. Process Next Document")          # Process next document - not done Front end
+        print("6. Peek Next Document")             # Peek - not done Front end
+        print("7. Count Jobs")                     # Count jobs - not done Front end
+        # Reprint last document - not done no menu option yet
         print("0. Exit")
         choice = input("Choose: ").strip()
 
