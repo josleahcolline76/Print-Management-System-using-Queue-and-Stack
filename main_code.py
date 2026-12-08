@@ -33,6 +33,8 @@ MENU_DELAY = 1.0 # pampa dramatic effect
 
 #  Core Queue
 class PrintJob:
+    """One print job: Print ID, owner, document name, pages, and copies."""
+
     def __init__(self, print_id, owner, name, pages, copies):
         self.print_id = print_id
         self.owner = owner
@@ -51,6 +53,7 @@ print_history = []      # finished jobs (stack, lifo)
 
 # Initialize - done
 def initialize_system():
+    """Initialize: create an empty print queue and an empty history stack."""
     print_queue.clear()
     print_history.clear()
     print("System initialized. The print queue is empty.")
@@ -58,6 +61,7 @@ def initialize_system():
 
 #  input helpers (validation) - Input Validation: done
 def get_text(prompt, default=None):
+    """Ask for non-empty text. If a default is given, pressing Enter keeps it."""
     while True:
         value = input(prompt).strip()
         if value:
@@ -68,6 +72,7 @@ def get_text(prompt, default=None):
 
 
 def get_positive_int(prompt, default=None):
+    """Ask for a whole number greater than 0. If a default is given, pressing Enter keeps it."""
     while True:
         value = input(prompt).strip()
         if value == "" and default is not None:
@@ -83,6 +88,7 @@ def get_positive_int(prompt, default=None):
 
 # Search helper used by Edit, Cancel, and the ID generator - done
 def find_job(print_id):
+    """Search the queue for a Print ID (ignores spaces and letter case). Returns the job or None."""
     print_id = print_id.strip().upper()
     for job in print_queue:
         if job.print_id == print_id:
@@ -90,10 +96,11 @@ def find_job(print_id):
     return None
 
 
-# Random Print ID generator (P + 4 digits, never repeats an ID in the queue or history) - done
+# Random Print ID generator (P + 5 digits, never repeats an ID in the queue or history) - done
 def generate_print_id():
+    """Return a random Print ID that is not used by any job in the queue or the history."""
     while True:
-        print_id = f"P{random.randint(1000, 9999)}"
+        print_id = f"P{random.randint(10000, 99999)}"
         in_history = any(job.print_id == print_id for job in print_history)
         if find_job(print_id) is None and not in_history:
             return print_id
@@ -101,6 +108,7 @@ def generate_print_id():
 
 # Add print job (enqueue) - done
 def add_job():
+    """Add: generate a Print ID, ask for the details, and enqueue the job at the back."""
     print_id = generate_print_id()
     print("Generated Print ID:", print_id)
 
@@ -119,10 +127,12 @@ def add_job():
 
 # Edit print job - done
 def edit_job():
+    """Edit: show the queue, then update a job. Press Enter to keep a current value."""
     if not print_queue:
         print("The queue is empty. Nothing to edit.")
         return
 
+    display_jobs()
     print_id = get_text("Enter Print ID to edit: ")
     job = find_job(print_id)
 
@@ -144,15 +154,17 @@ def edit_job():
     job.pages = new_pages
     job.copies = new_copies
 
-    print("Job updated successfully!")  
+    print("Job updated successfully!")
 
 
 # Cancel print job (with y/n confirmation) - done
 def cancel_job():
+    """Cancel (Delete): show the queue, then remove a job after a y/n confirmation."""
     if not print_queue:
         print("The queue is empty. Nothing to cancel.")
         return
 
+    display_jobs()
     print_id = get_text("Enter Print ID to cancel: ")
     job = find_job(print_id)
 
@@ -176,8 +188,9 @@ def cancel_job():
 
 # Display pending documents - done
 def display_jobs():
+    """Display all pending jobs as a table, with the next job marked and the totals."""
     if not print_queue:
-        print("The queue is empty.")
+        print("The queue is empty. Nothing to display.")
         return
 
     line = "-" * 70
@@ -202,19 +215,22 @@ def display_jobs():
 
 # Process next document (dequeue) - done
 def process_next_job():
+    """Process Next: dequeue the front job and push it to the history stack."""
     if not print_queue:
         print("The queue is empty. Nothing to process.")
         return
 
     printed_doc = print_queue.popleft()     # dequeue: front of the line
     print_history.append(printed_doc)       # push to the history stack
-    print("Successfully printed:", printed_doc.name)
+    print(f"Successfully printed: {printed_doc.name} "
+          f"({printed_doc.pages} pages x {printed_doc.copies} copies)")
 
 
 # Peek next document - done
 def peek_job():
+    """Peek: show the next job to be printed without removing it."""
     if not print_queue:
-        print("The queue is empty.")
+        print("The queue is empty. Nothing to peek.")
         return
 
     next_job = print_queue[0]
@@ -230,10 +246,12 @@ def peek_job():
 
 # Placeholder for the features that are not done yet (Count, Reprint)
 def not_yet_implemented(feature):
+    """Placeholder message for features that are not built yet."""
     print(f"{feature} is not implemented yet.")
 
 
 def main():
+    """Run the menu loop and call the function that matches each choice."""
     initialize_system()
 
     while True:
@@ -271,8 +289,11 @@ def main():
         else:
             print("Invalid choice. Please enter a number from the menu.")
 
-        time.sleep(MENU_DELAY)  
+        time.sleep(MENU_DELAY)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print("\nGoodbye!")
