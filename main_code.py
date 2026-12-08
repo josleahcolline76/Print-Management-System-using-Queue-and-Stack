@@ -10,14 +10,14 @@ Edit and Cancel         Secretary: Bernardo
 
 Status of 10 proposed features
 1. Initialize = done
-2. Add Print Job (enqueue) = done
+2. Add Print Job (enqueue, random Print ID) = done
 3. Edit Print Job = done
 4. Cancel Print Job (confirmation) = done
-5. Process Next Document (dequeue) = not done (placeholder in menu)
-6. Display Pending Documents = done basic version
-7. Peek = not done (placeholder in menu)
+5. Process Next Document (dequeue) = done
+6. Display Pending Documents = done
+7. Peek = done
 8. Count Jobs = not done (placeholder in menu)
-9. Reprint Last Document (stack) = not done (no menu option yet)
+9. Reprint Last Document (stack) = not done (placeholder in menu)
 10. Input Validation = done
 
 """
@@ -25,6 +25,7 @@ Status of 10 proposed features
 
 
 from collections import deque
+import random
 import time
 
 MENU_DELAY = 1.0 # pampa dramatic effect
@@ -45,7 +46,7 @@ class PrintJob:
 
 
 print_queue = deque()   # pending jobs (queue, fifo)
-print_history = []      # finished jobs (stack, lifo) - not used yet, needed for feature 9
+print_history = []      # finished jobs (stack, lifo)
 
 
 # Initialize - done
@@ -80,7 +81,7 @@ def get_positive_int(prompt, default=None):
         print("Please enter a whole number greater than 0.")
 
 
-# Search helper used by Add, Edit, and Cancel - done
+# Search helper used by Edit, Cancel, and the ID generator - done
 def find_job(print_id):
     print_id = print_id.strip().upper()
     for job in print_queue:
@@ -89,13 +90,19 @@ def find_job(print_id):
     return None
 
 
+# Random Print ID generator (P + 4 digits, never repeats an ID in the queue or history) - done
+def generate_print_id():
+    while True:
+        print_id = f"P{random.randint(1000, 9999)}"
+        in_history = any(job.print_id == print_id for job in print_history)
+        if find_job(print_id) is None and not in_history:
+            return print_id
+
+
 # Add print job (enqueue) - done
 def add_job():
-    print_id = get_text("Enter Print ID: ").upper()
-
-    if find_job(print_id) is not None:
-        print("Print ID already exists! Use a different ID.")
-        return
+    print_id = generate_print_id()
+    print("Generated Print ID:", print_id)
 
     owner = get_text("Enter Owner: ")
     name = get_text("Enter Document Name: ")
@@ -105,7 +112,7 @@ def add_job():
     job = PrintJob(print_id, owner, name, pages, copies)
     print_queue.append(job)
 
-    print("Print job added successfully!")
+    print(f"Print job added successfully! Print ID: {print_id}")
 
 
 # Edit and Cancel
@@ -167,68 +174,61 @@ def cancel_job():
         print("Cancellation aborted.")
 
 
-# Display pending documents - done basic version
+# Display pending documents - done
 def display_jobs():
     if not print_queue:
         print("The queue is empty.")
         return
-    
-    line = "-" * 52 
 
-    print(line)
-    print(f"{"NO.":<5}{"ID":<8}{'Name':<15}{'Pages':>7}{'Copies':>8}{'Total':>9}")
-    print(line)
+    line = "-" * 70
 
     print("\n--- Pending Print Jobs ---")
+    print(line)
+    print(f"{'NO.':<5}{'ID':<8}{'Owner':<14}{'Name':<16}{'Pages':>6}{'Copies':>8}{'Total':>8}")
+    print(line)
+
+    total_pages = 0
     for position, job in enumerate(print_queue, start=1):
-        marker = "<-- NEXT" if position == 1 else ""
+        marker = "  <-- NEXT" if position == 1 else ""
         total = job.pages * job.copies
-        print(f"{position:<5}{job.print_id:<8}{job.name:<15}{job.pages:>7}{job.copies:>8}{total:>9}")
-        
+        total_pages += total
+        print(f"{position:<5}{job.print_id:<8}{job.owner[:12]:<14}{job.name[:14]:<16}"
+              f"{job.pages:>6}{job.copies:>8}{total:>8}{marker}")
+
     print(line)
     print("Total jobs:", len(print_queue))
+    print("Total pages to print:", total_pages)
 
-# Count jobs - not done
-def count_job():
-    print("All jobs count:", len(print_queue))
-    for position, job in enumerate(print_queue, start=1):
-        print(f"{position}, {job.name}")
 
-# Process next document (dequeue) - not done
-def process_next_job():                                                         
+# Process next document (dequeue) - done
+def process_next_job():
     if not print_queue:
-        print("Queue is empty.")
+        print("The queue is empty. Nothing to process.")
         return
 
-    while print_queue:    
-        printed_docs = print_queue.popleft()
-        print_history.append(printed_docs)
-        print("Successfully printed", printed_docs.name)
-    print("All successfully printed")
+    printed_doc = print_queue.popleft()     # dequeue: front of the line
+    print_history.append(printed_doc)       # push to the history stack
+    print("Successfully printed:", printed_doc.name)
 
-# Peek next document - not done
+
+# Peek next document - done
 def peek_job():
     if not print_queue:
-        print("Queue is empty.")
+        print("The queue is empty.")
         return
 
     next_job = print_queue[0]
-    print("Next Job to be printed is", next_job.name)
+    print("Next job to be printed:")
+    print(next_job)
 
 
+# Count jobs - not done
 # Reprint last document (pop from print_history, then enqueue) - not done
-def history_job():
-    if not print_queue:
-            print("Queue is empty.")
-            return
-    
-    last_document = print_history.pop()
-    print("The last document:", last_document.name)
-    print_history.append(last_document)
+
 
 #  Main Menu
 
-# Placeholder for the features that are not done yet (Process Next, Peek, Count)
+# Placeholder for the features that are not done yet (Count, Reprint)
 def not_yet_implemented(feature):
     print(f"{feature} is not implemented yet.")
 
@@ -241,11 +241,11 @@ def main():
         print("1. Add Print Job")                  # Add print job - done
         print("2. Edit Print Job")                 # Edit print job - done
         print("3. Cancel Print Job")               # Cancel print job - done
-        print("4. Display Pending Documents")      # Display pending documents - done basic version
-        print("5. Process Next Document")          # Process next document - not done Front end
-        print("6. Peek Next Document")             # Peek - not done Front end
-        print("7. Count Jobs")                     # Count jobs - not done Front end
-        # Reprint last document - not done no menu option yet
+        print("4. Display Pending Documents")      # Display pending documents - done
+        print("5. Process Next Document")          # Process next document - done
+        print("6. Peek Next Document")             # Peek - done
+        print("7. Count Jobs")                     # Count jobs - not done
+        print("8. Reprint Last Document")          # Reprint last document - not done
         print("0. Exit")
         choice = input("Choose: ").strip()
 
@@ -258,11 +258,13 @@ def main():
         elif choice == "4":
             display_jobs()
         elif choice == "5":
-            not_yet_implemented("Process Next Document")
+            process_next_job()
         elif choice == "6":
-            not_yet_implemented("Peek")
+            peek_job()
         elif choice == "7":
             not_yet_implemented("Count Jobs")
+        elif choice == "8":
+            not_yet_implemented("Reprint Last Document")
         elif choice == "0":
             print("Goodbye!")
             break
