@@ -16,9 +16,17 @@ Status of 10 proposed features
 5. Process Next Document (dequeue) = done
 6. Display Pending Documents = done
 7. Peek = done
-8. Count Jobs = not done (placeholder in menu)
-9. Reprint Last Document (stack) = not done (placeholder in menu)
+8. Count Jobs = done
+9. Reprint Last Document (stack) = done
 10. Input Validation = done
+
+Extra
+View Print History (menu option 9) = done
+Type 0 to go back to the main menu (Add, Edit, Cancel) = done
+Edit and Cancel ask for the Print ID again if it is not found = done
+
+Note
+Jobs are kept in memory while the program runs (no file or database).
 
 """
 
@@ -29,6 +37,13 @@ import random
 import time
 
 MENU_DELAY = 1.0 # pampa dramatic effect
+
+BACK = "0"       # typing this at a prompt returns to the main menu
+
+
+# Raised when the user types 0 to leave the current action
+class BackToMenu(Exception):
+    pass
 
 
 #  Core Queue
@@ -57,9 +72,12 @@ def initialize_system():
 
 
 #  input helpers (validation) - Input Validation: done
+#  Both helpers raise BackToMenu when the user types 0
 def get_text(prompt, default=None):
     while True:
         value = input(prompt).strip()
+        if value == BACK:
+            raise BackToMenu
         if value:
             return value
         if default is not None:
@@ -70,6 +88,8 @@ def get_text(prompt, default=None):
 def get_positive_int(prompt, default=None):
     while True:
         value = input(prompt).strip()
+        if value == BACK:
+            raise BackToMenu
         if value == "" and default is not None:
             return default
         try:
@@ -90,6 +110,16 @@ def find_job(print_id):
     return None
 
 
+# Asks for a Print ID again and again until a job is found (0 = go back) - done
+def ask_for_job(prompt):
+    while True:
+        print_id = get_text(prompt)
+        job = find_job(print_id)
+        if job is not None:
+            return job
+        print("Job not found! Check the ID and try again (or type 0 to go back).")
+
+
 # Random Print ID generator (P + 5 digits, never repeats an ID in the queue or history) - done
 def generate_print_id():
     while True:
@@ -99,10 +129,18 @@ def generate_print_id():
             return print_id
 
 
+# Shortens long text with "..." so the table columns stay straight - done
+def shorten(text, width):
+    if len(text) <= width:
+        return text
+    return text[:width - 3] + "..."
+
+
 # Add print job (enqueue) - done
 def add_job():
     print_id = generate_print_id()
     print("Generated Print ID:", print_id)
+    print("(Type 0 anytime to go back to the main menu)")
 
     owner = get_text("Enter Owner: ")
     name = get_text("Enter Document Name: ")
@@ -124,16 +162,11 @@ def edit_job():
         return
 
     display_jobs()
-    print_id = get_text("Enter Print ID to edit: ")
-    job = find_job(print_id)
-
-    if job is None:
-        print("Job not found!")
-        return
+    job = ask_for_job("Enter Print ID to edit (0 to go back): ")
 
     print("Job Found!")
     print(job)
-    print("(Press Enter to keep the current value)")
+    print("(Press Enter to keep the current value, or type 0 to go back)")
 
     new_owner = get_text(f"New Owner [{job.owner}]: ", job.owner)
     new_name = get_text(f"New Document Name [{job.name}]: ", job.name)
@@ -155,12 +188,7 @@ def cancel_job():
         return
 
     display_jobs()
-    print_id = get_text("Enter Print ID to cancel: ")
-    job = find_job(print_id)
-
-    if job is None:
-        print("Job not found!")
-        return
+    job = ask_for_job("Enter Print ID to cancel (0 to go back): ")
 
     print(job)
     while True:
@@ -194,7 +222,7 @@ def display_jobs():
         marker = "  <-- NEXT" if position == 1 else ""
         total = job.pages * job.copies
         total_pages += total
-        print(f"{position:<5}{job.print_id:<8}{job.owner[:12]:<14}{job.name[:14]:<16}"
+        print(f"{position:<5}{job.print_id:<8}{shorten(job.owner, 12):<14}{shorten(job.name, 14):<16}"
               f"{job.pages:>6}{job.copies:>8}{total:>8}{marker}")
 
     print(line)
@@ -210,8 +238,11 @@ def process_next_job():
 
     printed_doc = print_queue.popleft()     # dequeue: front of the line
     print_history.append(printed_doc)       # push to the history stack
-    print(f"Successfully printed: {printed_doc.name} "
-          f"({printed_doc.pages} pages x {printed_doc.copies} copies)")
+
+    page_word = "page" if printed_doc.pages == 1 else "pages"
+    copy_word = "copy" if printed_doc.copies == 1 else "copies"
+    print(f"Successfully printed: {printed_doc.print_id} | {printed_doc.name} "
+          f"({printed_doc.pages} {page_word} x {printed_doc.copies} {copy_word})")
 
 
 # Peek next document - done
@@ -225,16 +256,40 @@ def peek_job():
     print(next_job)
 
 
-# Count jobs - not done
-# Reprint last document (pop from print_history, then enqueue) - not done
+# Count jobs - done
+def count_job():
+    if not print_queue:
+        print("The queue is empty. Nothing to count.")
+        return
+
+    print("All jobs count:", len(print_queue))
+    for position, job in enumerate(print_queue, start=1):
+        print(f"{position}. {job.name}")
+
+
+# Reprint last document (pop from print_history, then enqueue) - done
+def reprint_job():
+    if not print_history:
+        print("The history is empty. Nothing to reprint.")
+        return
+
+    last_document = print_history.pop()     # pop: most recent finished job (lifo)
+    print_queue.append(last_document)       # enqueue: back of the line (fifo)
+    print(f"Sent back to the queue: {last_document.print_id} | {last_document.name}")
+
+
+# View print history (most recent first) - done
+def view_history():
+    if not print_history:
+        print("The history is empty. Nothing to show.")
+        return
+
+    print("\n--- Print History (most recent first) ---")
+    for position, job in enumerate(reversed(print_history), start=1):
+        print(f"{position}. {job}")
 
 
 #  Main Menu
-
-# Placeholder for the features that are not done yet (Count, Reprint)
-def not_yet_implemented(feature):
-    print(f"{feature} is not implemented yet.")
-
 
 def main():
     initialize_system()
@@ -247,32 +302,38 @@ def main():
         print("4. Display Pending Documents")      # Display pending documents - done
         print("5. Process Next Document")          # Process next document - done
         print("6. Peek Next Document")             # Peek - done
-        print("7. Count Jobs")                     # Count jobs - not done
-        print("8. Reprint Last Document")          # Reprint last document - not done
+        print("7. Count Jobs")                     # Count jobs - done
+        print("8. Reprint Last Document")          # Reprint last document - done
+        print("9. View Print History")             # View print history - done
         print("0. Exit")
         choice = input("Choose: ").strip()
 
-        if choice == "1":
-            add_job()
-        elif choice == "2":
-            edit_job()
-        elif choice == "3":
-            cancel_job()
-        elif choice == "4":
-            display_jobs()
-        elif choice == "5":
-            process_next_job()
-        elif choice == "6":
-            peek_job()
-        elif choice == "7":
-            not_yet_implemented("Count Jobs")
-        elif choice == "8":
-            not_yet_implemented("Reprint Last Document")
-        elif choice == "0":
-            print("Goodbye!")
-            break
-        else:
-            print("Invalid choice. Please enter a number from the menu.")
+        try:
+            if choice == "1":
+                add_job()
+            elif choice == "2":
+                edit_job()
+            elif choice == "3":
+                cancel_job()
+            elif choice == "4":
+                display_jobs()
+            elif choice == "5":
+                process_next_job()
+            elif choice == "6":
+                peek_job()
+            elif choice == "7":
+                count_job()
+            elif choice == "8":
+                reprint_job()
+            elif choice == "9":
+                view_history()
+            elif choice == "0":
+                print("Goodbye!")
+                break
+            else:
+                print("Invalid choice. Please enter a number from the menu.")
+        except BackToMenu:
+            print("Okay, back to the main menu.")
 
         time.sleep(MENU_DELAY)
 
